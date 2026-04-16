@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OHAKAZO Sushi House</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;800&family=Noto+Serif+JP:wght@300;400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        /* 
+         * Olá! Aqui começam os estilos do nosso site.
+         * Estas são as nossas cores base (ajuda imenso a não perder o rumo na hora de pintar os botões e afins).
+         */
+        :root {
+            --bg: #0d0d0d;
+            --text: #f7f7f7;
+            --accent: #d92027; /* Vermelho vibrante que dá fome! */
+            --gold: #c5a880; /* Um toquezinho dourado para ser chique */
+        }
+
+        /* Um reset básico para o browser não adicionar margens que ninguém pediu */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Porque deslizar é muito mais porreiro do que saltar que nem uma pulga */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Corpo da página com as nossas cores definidas acima */
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden; /* Ninguém gosta do scroll horizontal */
+        }
+
+        /* Esta fonte dá aquele toque oriental giro para os títulos! */
+        h1,
+        h2,
+        h3,
+        .serif {
+            font-family: 'Noto Serif JP', serif;
+        }
+
+        /* Removemos o sublinhado agressivo dos links */
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ===== GESTÃO DE IDIOMAS (PT/EN) ===== */
+        /* Por base, escondemos o inglês */
+        .en-txt {
+            display: none;
+        }
+
+        /* Mas se no body espetarmos a classe lang-en, inverte tudo e mostra o inglês! Magia :D */
+        body.lang-en .en-txt {
+            display: block;
+        }
+
+        body.lang-en .pt-txt {
+            display: none;
+        }
+
+        /* Mesma lógica, mas para elementos dentro de links ou spans (comportam-se diferente de blocos normais) */
+        span.en-txt,
+        a .en-txt {
+            display: none;
+        }
+
+        body.lang-en span.en-txt,
+        body.lang-en a .en-txt {
+            display: inline;
+        }
+
+        body.lang-en span.pt-txt,
+        body.lang-en a .pt-txt {
+            display: none;
+        }
+
+        .lang-switch {
+            display: flex;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            align-items: center;
+        }
+
+        .lang-btn {
+            opacity: 0.5;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .lang-btn.active {
+            opacity: 1;
+            color: var(--accent);
+        }
+
+        .lang-btn:hover {
+            opacity: 1;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .reveal.fade-left {
+            transform: translateX(-50px);
+        }
+
+        .reveal.fade-right {
+            transform: translateX(50px);
+        }
+
+        .reveal.zoom {
+            transform: scale(0.95);
+        }
+
+        .visible {
+            opacity: 1;
+            transform: translate(0) scale(1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 5%;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+        }
+
+        .nav-address {
+            flex: 1;
+            font-weight: 300;
+            opacity: 0.8;
+        }
+
+        .nav-links {
+            flex: 2;
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            font-weight: 500;
+        }
+
+        .nav-links a {
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-social {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-social a:hover {
+            color: var(--accent);
+            transition: 0.3s;
+        }
+
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.3)), url('https://loremflickr.com/1600/900/sushi?random=99') center/cover;
+            background-attachment: fixed;
+        }
+
+        .hero-logo {
+            font-size: clamp(4rem, 8vw, 7rem);
+            margin-bottom: 1rem;
+            font-weight: 400;
+            letter-spacing: 4px;
+            text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hero-logo span {
+            color: var(--accent);
+        }
+
+        .hero-sub {
+            color: var(--gold);
+            font-size: 1.2rem;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        .hero-ctas {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+            justify-content: center;
+            padding-top: 1rem;
+        }
+
+        .hero-ctas a.link-btn {
+            font-size: 1.2rem;
+            font-weight: 500;
+            border-bottom: 1px solid var(--accent);
+            padding-bottom: 6px;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .hero-ctas a.link-btn:hover {
+            color: var(--accent);
+            letter-spacing: 2px;
+        }
+
+        .hero-ctas a.pill-btn {
+            background: var(--accent);
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(217, 32, 39, 0.3);
+        }
+
+        .hero-ctas a.pill-btn:hover {
+            background: #b01a1f;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(217, 32, 39, 0.5);
+        }
+
+        .ribbon {
+            display: flex;
+            width: 100%;
+            background: #000;
+            overflow: hidden;
+        }
+
+        .ribbon img {
+            width: 25%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            transition: 0.6s;
+            opacity: 0.8;
+        }
+
+        .ribbon img:hover {
+            transform: scale(1.05);
+            opacity: 1;
+            filter: brightness(1.2);
+        }
+
+        .split {
+            display: flex;
+            min-height: 80vh;
+            align-items: stretch;
+        }
+
+        .text-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 6rem;
+            text-align: left;
+        }
+
+        .split-img {
+            flex: 1;
+            background-size: cover;
+            background-position: center;
+            min-height: 400px;
+        }
+
+        @media(max-width: 900px) {
+            .split {
+                flex-direction: column;
+            }
+
+            .ribbon img {
+                width: 50%;
+            }
+
+            .split-img {
+                height: 50vh;
+                background-attachment: scroll;
+            }
+
+            .text-content {
+                padding: 4rem 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+
+        .sec-title {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+            line-height: 1.1;
+        }
+
+        .sec-sub {
+            font-size: 1rem;
+            color: var(--gold);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+        }
+
+        .line-dec {
+            width: 60px;
+            height: 1px;
+            background: var(--accent);
+            margin-bottom: 2.5rem;
+        }
+
+        .text-content p {
+            margin-bottom: 1.5rem;
+            line-height: 1.9;
+            color: #bbb;
+            font-weight: 300;
+            font-size: 1.1rem;
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--accent);
+            padding: 1.2rem 3rem;
+            border-radius: 50px;
+            letter-spacing: 2px;
+            margin-top: 2rem;
+            font-weight: 500;
+            transition: 0.4s;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .split.inverted {
+            background: #111;
+        }
+
+        .ul-menu {
+            list-style: none;
+            margin-bottom: 2rem;
+            padding: 0;
+            width: 100%;
+        }
+
+        .ul-menu li {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.1rem;
+            font-weight: 300;
+            transition: 0.3s;
+        }
+
+        .ul-menu li:hover {
+            padding-left: 10px;
+            color: var(--gold);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .reviews {
+            padding: 8rem 5%;
+            background: var(--bg);
+            text-align: center;
+        }
+
+        .reviews h2 {
+            color: var(--gold);
+            margin-bottom: 4rem;
+            font-size: 3rem;
+            font-weight: 400;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .rev-card {
+            padding: 3rem 2rem;
+            background: #0a0a0a;
+            border-radius: 4px;
+            position: relative;
+            border-top: 2px solid #1a1a1a;
+            transition: 0.4s;
+        }
+
+        .rev-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+        }
+
+        .rev-card .stars {
+            color: var(--gold);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+        }
+
+        .rev-card p {
+            font-style: italic;
+            line-height: 1.9;
+            color: #999;
+            font-weight: 300;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            padding: 5rem 5%;
+            text-align: center;
+            border-top: 1px solid #1a1a1a;
+        }
+
+        footer h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--gold);
+            letter-spacing: 4px;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+        }
+
+        footer p {
+            color: #555;
+            font-weight: 300;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 
+      NAVBAR 
+      Fica a abraçar o topo da página, como a nossa casa. 
+    -->
+    <nav class="reveal fade-down">
+        <!-- Detalhezinho da morada -->
+        <div class="nav-address">Largo Cmte. Carlos Oliveira 8</div>
+        <div class="nav-links">
+            <a href="#about"><span class="pt-txt">SOBRE NÓS</span><span class="en-txt">ABOUT US</span></a>
+            <a href="#menu"><span class="pt-txt">MENU</span><span class="en-txt">MENU</span></a>
+            <a href="#reviews"><span class="pt-txt">OPINIÕES</span><span class="en-txt">REVIEWS</span></a>
+        </div>
+        <div class="nav-social">
+            <!-- Botõezinhos catitas de mudança de idioma -->
+            <div class="lang-switch">
+                <span class="lang-btn active" data-lang="pt">PT</span>|<span class="lang-btn" data-lang="en">EN</span>
+            </div>
+            <a href="#contact" style="margin-left:1rem;"><span class="pt-txt">Contacto</span><span
+                    class="en-txt">Contact</span></a>
+            <a href="#">IG</a>
+        </div>
+    </nav>
+
+    <!-- 
+      HERO SECTION
+      É aqui que conquistamos o pessoal. Fundo enorme com os Call to Actions bem claros! 
+    -->
+    <header class="hero">
+        <div class="hero-logo serif reveal zoom">OHA<span>KA</span>ZO</div>
+        <div class="hero-sub reveal" style="transition-delay: 0.2s;">
+            <span class="pt-txt">EXPERIÊNCIA SUSHI PREMIUM</span>
+            <span class="en-txt">PREMIUM SUSHI EXPERIENCE</span>
+        </div>
+        <div class="hero-ctas reveal" style="transition-delay: 0.4s;">
+            <a href="#menu" class="link-btn"><span class="pt-txt">VER MENU</span><span class="en-txt">OUR
+                    MENU</span></a>
+            <a href="#about" class="pill-btn"><span class="pt-txt">SABER MAIS</span><span
+                    class="en-txt">DISCOVER</span></a>
+        </div>
+    </header>
+
+    <section class="ribbon">
+        <img src="https://loremflickr.com/400/400/sushi?random=1" alt="Sushi">
+        <img src="https://loremflickr.com/400/400/sushi?random=2" alt="Sushi">
+        <img src="https://loremflickr.com/400/400/sushi?random=3" alt="Sushi">
+        <img src="https://loremflickr.com/400/400/sushi?random=4" alt="Sushi">
+    </section>
+
+    <section id="about" class="split">
+        <div class="text-content reveal fade-left">
+            <h2 class="serif sec-title"><span class="pt-txt">SOBRE</span><span class="en-txt">ABOUT</span></h2>
+            <div class="serif sec-sub">
+                <span class="pt-txt">O NOSSO RESTAURANTE</span>
+                <span class="en-txt">OUR RESTAURANT</span>
+            </div>
+            <div class="line-dec"></div>
+            <p class="pt-txt">Acreditamos no balanço perfeito entre a tradição e a gastronomia contemporânea. Cada peça
+                é cuidadosamente trabalhada com peixe altamente selecionado.</p>
+            <p class="en-txt">We believe in the perfect balance between tradition and modern gastronomy. Every piece of
+                sushi is crafted meticulously with the freshest ingredients.</p>
+
+            <p class="pt-txt"><strong>HORÁRIOS:</strong><br>
+                Segunda: Encerrado<br>
+                Terça a Quinta: 19:30 - 22:30<br>
+                Sexta a Dom: 12:30 - 14:30 / 19:30 - 23:00</p>
+            <p class="en-txt"><strong>HOURS:</strong><br>
+                Monday: Closed<br>
+                Tue to Thu: 19:30 - 22:30<br>
+                Fri to Sun: 12:30 - 14:30 / 19:30 - 23:00</p>
+
+            <p style="margin-top: 1rem;"><strong><span class="pt-txt">CONTACTO</span><span
+                        class="en-txt">CONTACT</span>:</strong> <span style="color:var(--gold);">+351 910 000 000</span>
+            </p>
+            <a href="#contact" class="btn-outline"><span class="pt-txt">CONTACTAR</span><span class="en-txt">CONTACT
+                    US</span></a>
+        </div>
+        <div class="split-img reveal fade-right"
+            style="background-image: url('https://loremflickr.com/800/800/sushi?random=5');"></div>
+    </section>
+
+    <section id="menu" class="split inverted" style="flex-direction: row-reverse;">
+        <div class="text-content reveal fade-right">
+            <h2 class="serif sec-title">MENU</h2>
+            <div class="serif sec-sub"><span class="pt-txt">ESPECIALIDADES</span><span class="en-txt">SPECIALTIES</span>
+            </div>
+            <div class="line-dec"></div>
+            <ul class="ul-menu">
+                <li><span><span class="pt-txt">Combinado Premium (32 Peças)</span><span class="en-txt">Premium Sushi
+                            Platter (32 Pieces)</span></span> <span style="color:var(--gold);">€35</span></li>
+                <li><span><span class="pt-txt">Gunkan Trufado com Codorna</span><span class="en-txt">Truffled Gunkan
+                            with Quail Egg</span></span> <span style="color:var(--gold);">€12</span></li>
+                <li><span><span class="pt-txt">Sashimi Mix Especial</span><span class="en-txt">Special Sashimi
+                            Mix</span></span> <span style="color:var(--gold);">€24</span></li>
+                <li><span><span class="pt-txt">Hot Rolls de Salmão</span><span class="en-txt">Salmon Hot
+                            Rolls</span></span> <span style="color:var(--gold);">€10</span></li>
+            </ul>
+            <a href="#contact" class="btn-outline" style="border-color: #555;"><span class="pt-txt">RESERVAR
+                    MESA</span><span class="en-txt">RESERVE A TABLE</span></a>
+        </div>
+        <div class="split-img reveal fade-left"
+            style="background-image: url('https://loremflickr.com/800/800/sushi?random=6');"></div>
+    </section>
+
+    <section id="reviews" class="reviews">
+        <h2 class="serif reveal">Reviews</h2>
+        <div class="grid-3">
+            <div class="rev-card reveal" style="transition-delay: 0.1s;">
+                <div class="stars">★★★★★</div>
+                <div class="serif" style="font-size: 1.4rem; color: var(--gold); margin-bottom: 1rem;"><span
+                        class="pt-txt">"Qualidade Incrível"</span><span class="en-txt">"Incredible Quality"</span></div>
+                <p class="pt-txt">"Sushi com apresentação incrível e sabor maravilhoso. O ambiente é super sofisticado."
+                </p>
+                <p class="en-txt">"Sushi with amazing presentation and wonderful taste. The atmosphere is very
+                    sophisticated."</p>
+            </div>
+            <div class="rev-card reveal" style="transition-delay: 0.3s;">
+                <div class="stars">★★★★★</div>
+                <div class="serif" style="font-size: 1.4rem; color: var(--gold); margin-bottom: 1rem;"><span
+                        class="pt-txt">"O melhor da cidade"</span><span class="en-txt">"Best in town"</span></div>
+                <p class="pt-txt">"Sem dúvida o melhor restaurante de sushi. Staff maravilhosamente atencioso e
+                    simpático."</p>
+                <p class="en-txt">"Without a doubt the best sushi restaurant here. Wonderfully attentive and friendly
+                    staff."</p>
+            </div>
+            <div class="rev-card reveal" style="transition-delay: 0.5s;">
+                <div class="stars">★★★★★</div>
+                <div class="serif" style="font-size: 1.4rem; color: var(--gold); margin-bottom: 1rem;"><span
+                        class="pt-txt">"Fresco e Saboroso"</span><span class="en-txt">"Super Fresh"</span></div>
+                <p class="pt-txt">"Qualidade impressionante do peixe. Pedimos o premium e valeu totalmente a pena cada
+                    garfada."</p>
+                <p class="en-txt">"Impressive fish quality. We ordered the premium and it was totally worth every single
+                    bite."</p>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact" class="reveal">
+        <h3><span class="pt-txt">LIGUE-SE A NÓS</span><span class="en-txt">CONNECT WITH US</span></h3>
+        <p style="margin-top: 1.5rem;">Largo Cmte. Carlos Oliveira 8, Esposende</p>
+        <p style="margin-top: 2rem;">&copy; 2026 OHAKAZO Sushi House.</p>
+    </footer>
+
+    <!-- 
+      A MAGIA (E A DOR DE CABEÇA) FINAL: O JAVASCRIPT!
+      Bora lá colocar o site meio interativo sem precisarmos de milhões de bibliotecas...
+    -->
+    <script>
+        // --- 1. SLIDE MANSINHO ---
+        // Basicamente, agarro em todos os links que apontem para '#coiso' e obrigo o gajo a deslizar em vez de saltar
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // --- 2. OS EFEITOS A APARECER ---
+        // Para fazermos com que as fotos ou secções "abram as asas" quando passamos lá!
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible'); // Et voilá! 
+                    observer.unobserve(entry.target);      // Depois de aparecer, desligo o fiscal. Escusa de estar sempre a contar
+                }
+            });
+        }, { threshold: 0.15 });
+
+        // Espeta o olheiro em cima do pessoal que tem a classe '.reveal'
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- 3. TROCA DE LÍNGUAS ---
+        // Porque hoje em dia meio mundo só fala inglês... xD
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const lang = e.target.getAttribute('data-lang');
+                
+                // Mudar que botão é vermelho ou baço!
+                document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll(`.lang-btn[data-lang="${lang}"]`).forEach(b => b.classList.add('active'));
+                
+                // Se o idioma for 'en', adiciono uma classe fantasma ao body que depois o CSS caça!
+                if (lang === 'en') {
+                    document.body.classList.add('lang-en');
+                } else {
+                    document.body.classList.remove('lang-en');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
